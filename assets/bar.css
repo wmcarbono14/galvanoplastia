@@ -1,0 +1,9 @@
+.sbar{position:sticky;top:0;z-index:30;background:#0b2fb0;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(5vw,16px);font:500 14.5px Inter,system-ui,sans-serif}
+.sbar>a{color:#fff;text-decoration:none;font:700 17px "Space Grotesk",Inter,sans-serif;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.sbar nav{display:flex;gap:4px;overflow-x:auto;flex:1 1 300px;scrollbar-width:thin}
+.sbar nav a{flex:none;color:#e3e9ff;text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.sbar nav a:hover{background:rgba(255,255,255,.14)}
+.sbar nav a[aria-current=page]{background:#fff;color:#1240e0}
+@media(max-width:700px){.sbar nav{flex-basis:100%}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.sbar>a{white-space:normal;font-size:15px;line-height:1.15}}
