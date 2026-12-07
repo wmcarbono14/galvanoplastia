@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador do ângulo α · Galvanoplastia</title>
+<meta name="claude:search" content="Simulador de osciloscópio do retificador a tiristor da galvanoplastia: arraste o ângulo de disparo α e veja a tensão, os pulsos de gate, a corrente no tanque e o ripple, em 6 pulsos, 12 pulsos ou fonte chaveada. Inclui explicações simples de SCR, MOSFET e ripple.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, clear and calm, for beginners
+   IDEA a bench oscilloscope next to a component datasheet
+   PICTURE the live scope: rectified voltage, gate pulses and tank current reacting to α
+   COLOUR cobalt strip, white paper, scope-black screen with amber and cyan traces, orange for gate pulses
+   TYPE Space Grotesk 600 titles + Inter text
+   LAYOUT scope wide with controls beside it on laptop; title, scope, controls stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#101320,#e8ebf5);--soft:light-dark(#4a5068,#a3a9bf);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf2,#263050);--cob:#1240e0;--amb:#ffb020;--cya:#3fd4e8;--ora:#ff6a2b;--ok:#13a05a;--warn:#e09a00;--bad:#d93a2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);font-size:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<link rel="stylesheet" href="assets/bar.css"><header class="sbar"><a href="index.html"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="26" height="18" rx="3" fill="#fff" opacity=".18"/><path d="M5 9V4M25 9V4" stroke="#c8692b" stroke-width="3" stroke-linecap="round"/><rect x="8" y="14" width="14" height="9" rx="2" fill="#ffb020"/><path d="M9 21 l3-4 3 3 3-5 3 4" fill="none" stroke="#070a12" stroke-width="1.6"/></svg><span>Eletrônica de Potência na Galvanoplastia</span></a><nav><a href="index.html">Início</a><a href="galvanoplastia.html">Galvanoplastia</a><a href="grandezas.html">Tensão e corrente</a><a href="componentes.html">Componentes</a><a href="retificador-scr.html">Retificador a SCR</a><a href="fonte-chaveada.html">Fonte chaveada</a><a href="ripple-harmonicas.html">Ripple e harmônicas</a><a href="dimensionamento.html">Dimensionamento</a><a href="faraday.html">Lei de Faraday</a><a href="pci.html">Placa de circuito</a><a href="seguranca.html">Segurança</a><a href="simulador.html" aria-current="page">Simulador α</a><a href="galeria.html">Fotos e vídeos</a><a href="exercicios.html">Exercícios</a><a href="glossario.html">Glossário</a><a href="referencias.html">Referências</a></nav></header>
+
+<style>
+.top{background:var(--cob);color:#fff;padding:22px max(5vw,16px) 20px}
+.top h1{font-size:clamp(30px,4.2vw,48px);max-width:22ch}
+.top p{color:#dbe4ff;margin:8px 0 0;max-width:72ch}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+.nav a{color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+</style>
+<header class="top"><div class="wrap">
+<h1>SCR, MOSFET e o ângulo α na fonte da galvanoplastia</h1>
+<p>Mexa no ângulo de disparo e veja, no osciloscópio, o que acontece com a tensão, com a corrente no tanque e com o ripple. Depois leia, em linguagem simples, o que é cada chave eletrônica.</p>
+<nav class="nav"><a href="#simulador">Simulador</a><a href="#chaves">As chaves</a><a href="#scr">Como o SCR funciona</a><a href="#mosfet">Como o MOSFET funciona</a><a href="#ripple">O que é ripple</a><a href="#fonte">Na fonte da galvanoplastia</a></nav>
+</div></header>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+.scope{background:#06090f;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1px #1d2740}
+.scope .fig{position:relative;height:clamp(320px,44vw,470px)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;color:#b8c2dc;font-size:13px;padding:8px 4px 0}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.panel{background:var(--zone);border-radius:14px;padding:18px}
+.ctl{margin-bottom:16px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.ctl label b{font-family:"Space Grotesk";font-size:22px;color:var(--cob)}
+:root[data-theme=dark] .ctl label b{color:#7d9bff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ctl label b{color:#7d9bff}}
+input[type=range]{width:100%;height:44px;accent-color:var(--cob);cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.seg button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ora);outline-offset:2px}
+select{width:100%;min-height:44px;font:16px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.read div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.read small{display:block;color:var(--soft);font-size:13px}
+.read strong{font:600 clamp(20px,2.2vw,26px) "Space Grotesk",sans-serif;white-space:nowrap}
+.verdict{margin-top:12px;border-radius:10px;padding:12px 14px;font-weight:600;color:#fff}
+.say{margin-top:16px;font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.presets button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter;padding:6px 14px;cursor:pointer}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="simulador"><div class="wrap">
+<h2>Simulador: o ângulo α decide a tensão e a qualidade da corrente</h2>
+<p class="lead">Retificador trifásico a tiristor (ponte de 6 pulsos), secundário de 13 V, alimentando um tanque de galvanoplastia de 12 mΩ. Arraste o α e compare com a fonte chaveada.</p>
+<div class="sim">
+ <div class="scope">
+  <div class="fig"><canvas id="cv" aria-label="Osciloscópio com a tensão de saída, os pulsos de gate e a corrente no tanque"></canvas></div>
+  <div class="leg"><span><i style="background:#3b4766"></i>tensões de linha disponíveis</span><span><i style="background:var(--amb)"></i>tensão na saída da ponte</span><span><i style="background:var(--ora)"></i>pulso no gate</span><span><i style="background:var(--cya)"></i>corrente no tanque</span></div>
+ </div>
+ <div class="panel">
+  <div class="ctl"><label for="alpha">Ângulo de disparo α <b id="aval">30°</b></label><input id="alpha" type="range" min="0" max="120" step="1" value="30"></div>
+  <div class="ctl"><label>Tipo de fonte</label><div class="seg" id="modo"><button data-v="6" aria-pressed="true">SCR 6 pulsos</button><button data-v="12" aria-pressed="false">SCR 12 pulsos</button><button data-v="sw" aria-pressed="false">Chaveada</button></div></div>
+  <div class="ctl"><label>Filtro (indutor)</label><div class="seg" id="filt"><button data-v="0" aria-pressed="false">Sem</button><button data-v="1" aria-pressed="true">Pequeno</button><button data-v="8" aria-pressed="false">Grande</button></div></div>
+  <div class="ctl"><label for="banho">Banho no tanque</label><select id="banho"><option value="5">Cromo duro (sensível: ripple abaixo de 5 %)</option><option value="5.01">Cromo decorativo / metais preciosos (sensível)</option><option value="10" selected>Níquel ou zinco (tolera mais)</option></select></div>
+  <div class="read">
+   <div><small>Tensão média</small><strong id="rv">–</strong></div>
+   <div><small>Corrente média</small><strong id="ri">–</strong></div>
+   <div><small>Ripple da corrente</small><strong id="rr">–</strong></div>
+   <div><small>Fator de potência (≈)</small><strong id="rf">–</strong></div>
+  </div>
+  <div class="verdict" id="vd">–</div>
+  <div class="presets" aria-label="Exemplos prontos"><button data-p="0,6,1">α = 0°</button><button data-p="60,6,0">α = 60° sem filtro</button><button data-p="60,6,8">α = 60° com filtro</button><button data-p="60,sw,1">Chaveada</button></div>
+ </div>
+</div>
+<p class="say" id="say"></p>
+<p style="font-size:13px;color:var(--soft)">Modelo didático: tanque tratado como resistência pura, transformador e tiristores ideais. Os limites de ripple por banho são indicativos; o de 5 % para cromo duro segue a literatura técnica de galvanoplastia.</p>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--zone);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card svg{width:100%;height:96px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:15px}
+.card dt{font-weight:600;color:var(--soft)}
+.card dd{margin:0}
+.ana{font-style:italic;color:var(--soft);font-size:15px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+.sym{stroke:var(--ink);fill:none;stroke-width:3;stroke-linejoin:round}
+.symf{fill:var(--ink)}
+.gt{stroke:var(--ora);stroke-width:3;fill:none}
+.lbl{font:600 13px Inter;fill:var(--soft)}
+</style>
+<section class="band" id="chaves" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2>As chaves da eletrônica de potência: interruptores sem peças que se mexem</h2>
+<p class="lead">Na eletrônica de potência, os semicondutores funcionam como interruptores que ligam e desligam milhares de ampères. A diferença entre eles é <b>como ligam</b> e <b>como desligam</b>.</p>
+<div class="cards">
+ <article class="card"><h3>Diodo</h3>
+  <svg viewBox="0 0 220 96" aria-label="Símbolo do diodo"><path class="sym" d="M10 48H80M140 48H210"/><path class="symf" d="M80 22L130 48L80 74Z"/><path class="sym" d="M134 20V76"/><text class="lbl" x="58" y="92">A</text><text class="lbl" x="146" y="92">K</text></svg>
+  <dl><dt>Liga</dt><dd>sozinho, quando a tensão está no sentido certo</dd><dt>Desliga</dt><dd>sozinho, quando a tensão inverte</dd></dl>
+  <p class="ana">Uma porta de mão única: deixa passar só num sentido.</p>
+  <p><b>Na galvanoplastia:</b> retificadores sem controle e saída das fontes chaveadas.</p></article>
+ <article class="card"><h3>SCR (tiristor)</h3>
+  <svg viewBox="0 0 220 96" aria-label="Símbolo do SCR"><path class="sym" d="M10 40H80M140 40H210"/><path class="symf" d="M80 14L130 40L80 66Z"/><path class="sym" d="M134 12V68"/><path class="gt" d="M128 62L160 88"/><text class="lbl" x="166" y="92" style="fill:var(--ora)">G</text><text class="lbl" x="58" y="84">A</text><text class="lbl" x="146" y="30">K</text></svg>
+  <dl><dt>Liga</dt><dd>com um pulso no gate (G)</dd><dt>Desliga</dt><dd>só quando a corrente cai a zero</dd></dl>
+  <p class="ana">Uma catraca: você libera com um toque, mas ela só trava de novo quando a fila acaba.</p>
+  <p><b>Na galvanoplastia:</b> a ponte de 6 ou 12 pulsos do retificador clássico.</p></article>
+ <article class="card"><h3>MOSFET</h3>
+  <svg viewBox="0 0 220 96" aria-label="Símbolo do MOSFET"><path class="gt" d="M20 60H70M70 30V74"/><path class="sym" d="M84 24V80M84 32H140V8M84 72H140V92M84 52H140V72"/><path class="symf" d="M96 52L110 46V58Z"/><text class="lbl" x="22" y="52" style="fill:var(--ora)">G</text><text class="lbl" x="148" y="20">D</text><text class="lbl" x="148" y="92">S</text></svg>
+  <dl><dt>Liga</dt><dd>enquanto houver tensão no gate (≈ 10 V)</dd><dt>Desliga</dt><dd>quando tira a tensão do gate, a qualquer instante</dd></dl>
+  <p class="ana">Uma torneira comandada por um botão: aberta enquanto você aperta.</p>
+  <p><b>Na galvanoplastia:</b> retificação síncrona na saída de baixa tensão; fontes menores.</p></article>
+ <article class="card"><h3>IGBT</h3>
+  <svg viewBox="0 0 220 96" aria-label="Símbolo do IGBT"><path class="gt" d="M20 60H64M64 30V74"/><path class="sym" d="M76 26V78M76 36L130 10M76 68L130 92M130 10H180M130 92H180"/><path class="symf" d="M128 90L114 78L122 74Z"/><text class="lbl" x="22" y="52" style="fill:var(--ora)">G</text><text class="lbl" x="186" y="14">C</text><text class="lbl" x="186" y="96">E</text></svg>
+  <dl><dt>Liga</dt><dd>com tensão no gate, como o MOSFET</dd><dt>Desliga</dt><dd>tirando a tensão do gate</dd></dl>
+  <p class="ana">Um MOSFET "musculoso": comando fácil e muita corrente em alta tensão.</p>
+  <p><b>Na galvanoplastia:</b> o inversor de ~20 kHz das fontes chaveadas.</p></article>
+</div>
+<p style="margin-top:16px"><b>SCR ou tiristor?</b> "Tiristor" é o nome da família de chaves de quatro camadas (PNPN). O SCR (retificador controlado de silício) é o tiristor mais comum, e por isso na prática as duas palavras são usadas como sinônimos.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.photos figure{margin:0}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+figcaption{font-size:13px;color:var(--soft);margin-top:4px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding-left:44px;margin-bottom:12px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--cob);color:#fff;font:600 16px "Space Grotesk";display:grid;place-items:center}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="band" id="scr" style="background:var(--zone)"><div class="wrap">
+<h2>Como o SCR funciona: liga com um toque, só desliga quando a corrente acaba</h2>
+<div class="two">
+ <div>
+  <svg id="scrsvg" viewBox="0 0 560 300" width="100%" aria-label="Linha do tempo do SCR: tensão, pulso no gate e corrente"></svg>
+ </div>
+ <ol class="steps">
+  <li><b>Bloqueado.</b> Mesmo com tensão positiva entre ânodo (A) e cátodo (K), o SCR não conduz. A ponte espera.</li>
+  <li><b>Pulso no gate.</b> No instante α, o circuito de disparo manda um pulso curto de corrente no gate. O SCR liga e continua ligado mesmo depois que o pulso acaba.</li>
+  <li><b>Conduzindo.</b> A corrente passa para o tanque. O gate já não manda em nada.</li>
+  <li><b>Desliga sozinho.</b> Quando a corrente cai a zero (a rede de 60 Hz faz isso a cada ciclo), o SCR bloqueia de novo e espera o próximo pulso.</li>
+ </ol>
+</div>
+<div class="photos" style="margin-top:18px">
+ <figure><img src="img/scr.jpg" alt="Tiristor de rosca de 250 A"><figcaption>Tiristor de rosca de 250 A. Foto: Mister rf, CC BY-SA 4.0, Wikimedia Commons.</figcaption></figure>
+ <figure><img src="img/disco.jpg" alt="Tiristor de disco"><figcaption>Tiristor de disco, para correntes muito altas. Foto: Wikimedia Commons, CC BY-SA 3.0.</figcaption></figure>
+ <figure><img src="img/igbt.jpg" alt="Módulo IGBT"><figcaption>Módulo IGBT das fontes chaveadas. Foto: Sthdhk, CC BY-SA 4.0, Wikimedia Commons.</figcaption></figure>
+</div>
+</div></section>
+
+<style>
+.mos{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:860px){.mos{grid-template-columns:minmax(0,1fr)}}
+.state{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:999px;font-weight:600;color:#fff}
+</style>
+<section class="band" id="mosfet"><div class="wrap">
+<h2>Como o MOSFET funciona: a tensão no gate abre um canal</h2>
+<div class="mos">
+ <svg id="mossvg" viewBox="0 0 560 280" width="100%" aria-label="Corte de um MOSFET mostrando o canal"></svg>
+ <div>
+  <p>O gate fica separado do silício por uma camada de óxido isolante, como um capacitor. Quando aplicamos tensão positiva no gate, ela atrai elétrons para a superfície e forma um <b>canal</b> entre dreno (D) e fonte (S). Sem tensão, o canal some e a chave abre.</p>
+  <p>Como o gate quase não puxa corrente, o MOSFET é fácil de comandar e pode ligar e desligar centenas de milhares de vezes por segundo.</p>
+  <div class="ctl"><label for="vgs">Tensão no gate (V<sub>GS</sub>) <b id="vgsv">10 V</b></label><input id="vgs" type="range" min="0" max="15" step="0.5" value="10"></div>
+  <span class="state" id="mst">–</span>
+ </div>
+</div>
+</div></section>
+
+<style>
+.rip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.rip{grid-template-columns:minmax(0,1fr)}}
+.formula{font:600 20px "Space Grotesk",sans-serif;background:var(--bg);border-radius:10px;padding:12px 16px;margin:10px 0 14px;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+</style>
+<section class="band" id="ripple" style="background:var(--zone)"><div class="wrap">
+<h2>Ripple: a "ondulação" que sobra na corrente contínua</h2>
+<div class="rip">
+ <div>
+  <p>Nenhum retificador entrega uma linha perfeitamente reta. Sobra uma parte que sobe e desce em cima da média: é o <b>ripple</b> (ondulação). Uma forma simples de medir:</p>
+  <div class="formula">ripple (%) = (máximo − mínimo) ÷ média × 100</div>
+  <svg id="ripsvg" viewBox="0 0 520 210" width="100%" aria-label="Onda com máximo, mínimo e média marcados"></svg>
+ </div>
+ <div>
+  <h3>Por que importa na galvanoplastia</h3>
+  <p>O banho "enxerga" cada pico como um momento de corrente demais e cada vale como corrente de menos. A densidade de corrente fica oscilando, e o metal cristaliza de forma irregular.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Ripple alto causa</th><th>Como a eletrônica resolve</th></tr></thead>
+   <tbody>
+   <tr><td>Queima nas bordas e falta de brilho</td><td>Trabalhar com α pequeno (perto da tensão nominal)</td></tr>
+   <tr><td>Má aderência, camada que descola</td><td>Indutor de alisamento e capacitores (filtro LC)</td></tr>
+   <tr><td>Linhas onduladas, porosidade no cromo</td><td>Retificador de 12 pulsos em vez de 6</td></tr>
+   <tr><td>Espessura irregular</td><td>Fonte chaveada com PWM: ripple em torno de 1 %</td></tr>
+   </tbody></table></div>
+  <p style="margin-top:12px">Para <b>cromo duro</b>, recomenda-se ripple abaixo de <b>5 %</b>. Cromo, metais preciosos e cobre são os mais sensíveis; o níquel tolera mais.</p>
+ </div>
+</div>
+</div></section>
+
+<style>
+.route{width:100%;height:auto;display:block}
+.rt text{font:600 14px Inter;fill:var(--ink)}
+.rt .sm{font:500 12.5px Inter;fill:var(--soft)}
+</style>
+<section class="band" id="fonte"><div class="wrap">
+<h2>Onde cada chave fica na fonte da galvanoplastia</h2>
+<p class="lead">A energia segue da rede até o tanque. No retificador clássico o SCR controla a tensão pelo α; na fonte chaveada, IGBTs e MOSFETs fazem o mesmo papel com pulsos de alta frequência.</p>
+<div class="scroll"><svg class="route rt" id="routesvg" viewBox="0 0 1100 330" style="min-width:760px" aria-label="Diagrama das duas fontes"></svg></div>
+<p style="font-size:13px;color:var(--soft);margin-top:18px">Fontes: Products Finishing, "Plating rectifiers"; Finishing and Coating, "DC power supplies for hard chrome plating" e "How current ripples affect throwing power and plating quality"; American Plating Power, "Rectifier technology: SCR versus switchmode". Material didático elaborado por William Carneiro de Mendonça, IFB Campus Taguatinga, 2026.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={a:30,m:'6',f:1,lim:10};
+const VL=13,Vpk=VL*Math.SQRT2,R=0.012;
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function v6(th,a,vp){const k=Math.floor((th-a)/60);return vp*Math.cos((th-60*k-30)*Math.PI/180);}
+function simulate(){
+ const a=st.a,dt=1/60/3600,tau=st.f*1e-3,N=3600*14,out=[];
+ if(st.m==='sw'){const Vs=1.35*VL*Math.cos(Math.min(a,90)*Math.PI/180);for(let n=0;n<7200;n++){const v=Vs*(1+0.005*Math.sin(2*Math.PI*20000*n*dt));out.push({th:n/10,v,i:v/R});}return out;}
+ let i=0,on=false,lastK=null;
+ for(let n=0;n<N;n++){const th=n/10;let v,k;
+  if(st.m==='6'){k=Math.floor((th-a)/60);v=v6(th,a,Vpk);}else{k=Math.floor((th-a)/30);v=v6(th,a,Vpk/2)+v6(th-30,a,Vpk/2);}
+  if(k!==lastK){lastK=k;if(v>0)on=true;}
+  if(on){if(tau===0){i=Math.max(v,0)/R;if(v<=0){on=false;i=0;}}else{i+=(v-R*i)/(tau*R)*dt;if(i<=0){i=0;on=false;}}}
+  if(n>=N-7200)out.push({th:(n-(N-7200))/10,v:on?v:0,i});}
+ return out;}
+const cv=$('cv');let data=[];
+function draw(){const W=cv.clientWidth,H=cv.clientHeight,dp=devicePixelRatio||1;cv.width=W*dp;cv.height=H*dp;const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,W,H);
+ const L=46,Rm=10,T=10,h1=(H-T-40)*0.56,h2=(H-T-40)*0.44-14,y1=T,y2=T+h1+14,pw=W-L-Rm,X=th=>L+th/720*pw;
+ c.font='12px Inter,sans-serif';
+ [[y1,h1],[y2,h2]].forEach(([y,h])=>{c.strokeStyle='#18233a';c.lineWidth=1;for(let g=0;g<=8;g++){const x=L+g/8*pw;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+h);c.stroke();}for(let g=0;g<=4;g++){const yy=y+g/4*h;c.beginPath();c.moveTo(L,yy);c.lineTo(L+pw,yy);c.stroke();}});
+ const Ymax=Vpk*1.08,Y1=v=>y1+h1-(v/Ymax)*h1*0.92-h1*0.04;
+ c.fillStyle='#8a96b4';c.textAlign='right';[0,5,10,15].forEach(v=>c.fillText(v+' V',L-6,Y1(v)+4));
+ if(st.m!=='sw'){c.strokeStyle='#3b4766';c.lineWidth=1.2;for(let m=-1;m<13;m++){c.beginPath();let first=true;for(let th=0;th<=720;th+=2){const v=Vpk*Math.cos((th-60*m-30)*Math.PI/180);if(v<0){first=true;continue;}const x=X(th),y=Y1(v);first?c.moveTo(x,y):c.lineTo(x,y);first=false;}c.stroke();}}
+ c.strokeStyle=col('--amb');c.lineWidth=2.4;c.beginPath();data.forEach((p,j)=>{const x=X(p.th),y=Y1(p.v);j?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+ if(st.m!=='sw'){const step=st.m==='6'?60:30;c.fillStyle=col('--ora');for(let th=st.a%step;th<=720;th+=step){c.fillRect(X(th)-2,y1+h1-16,4,14);}}
+ const imax=Math.max(...data.map(p=>p.i),1),Iscale=Math.max(imax*1.1,200),Y2=i=>y2+h2-(i/Iscale)*h2;
+ c.fillStyle='#8a96b4';c.textAlign='right';[0,0.5,1].forEach(f=>c.fillText(Math.round(Iscale*f)+' A',L-6,Y2(Iscale*f)+4));
+ const im=data.reduce((s,p)=>s+p.i,0)/data.length;c.setLineDash([5,5]);c.strokeStyle='#6f7da0';c.beginPath();c.moveTo(L,Y2(im));c.lineTo(L+pw,Y2(im));c.stroke();c.setLineDash([]);
+ c.strokeStyle=col('--cya');c.lineWidth=2.4;c.beginPath();data.forEach((p,j)=>{const x=X(p.th),y=Y2(p.i);j?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+ c.fillStyle='#b8c2dc';c.textAlign='left';c.fillText('canal 1: tensão (V)',L+6,y1+14);c.fillText('canal 2: corrente no tanque (A)',L+6,y2+14);
+ c.textAlign='center';[0,8.3,16.7,25,33.3].forEach((t,j)=>c.fillText(t.toFixed(t%1?1:0).replace('.',',')+' ms',L+j/4*pw,H-8));}
+function update(){data=simulate();const vm=data.reduce((s,p)=>s+p.v,0)/data.length,im=data.reduce((s,p)=>s+p.i,0)/data.length,mx=Math.max(...data.map(p=>p.i)),mn=Math.min(...data.map(p=>p.i));
+ const rp=im>1?(mx-mn)/im*100:0;$('aval').textContent=st.a+'°';
+ $('rv').textContent=vm.toFixed(1).replace('.',',')+' V';$('ri').textContent=Math.round(im).toLocaleString('pt-BR')+' A';
+ $('rr').textContent=im>1?(rp>=999?'> 999 %':rp.toFixed(1).replace('.',',')+' %'):'–';
+ $('rf').textContent=st.m==='sw'?'alto (≈ 0,95)':(0.955*Math.cos(Math.min(st.a,90)*Math.PI/180)).toFixed(2).replace('.',',');
+ const vd=$('vd');let txt,bg;
+ if(im<1){txt='Sem corrente: com α ≥ 120° a ponte não conduz.';bg=col('--bad');}
+ else if(rp<=st.lim){txt='Ripple dentro do limite deste banho: camada uniforme.';bg=col('--ok');}
+ else if(rp<=st.lim*3){txt='Ripple acima do recomendado: risco de defeitos na peça.';bg=col('--warn');}
+ else {txt='Ripple muito alto: a corrente chega a zero ou quase. Peça com defeito.';bg=col('--bad');}
+ vd.textContent=txt;vd.style.background=bg;
+ let s;if(st.m==='sw')s='A fonte chaveada controla a tensão pela largura dos pulsos (PWM) a cerca de 20 kHz. A ondulação é tão rápida e pequena que o filtro a deixa em torno de 1 %, seja qual for a tensão escolhida.';
+ else if(st.a<=15)s='Com α pequeno, o SCR dispara logo no início de cada lombada: a tensão média fica perto do máximo (1,35 × 13 V ≈ 17,6 V) e o ripple é o menor possível para esta ponte.';
+ else if(st.a<60)s='Atrasar o disparo corta o começo de cada lombada: a tensão média cai (V = 1,35 × V_L × cos α) e a ondulação aumenta. Veja os pulsos laranja andando para a direita.';
+ else s='Com α grande, a tensão vai a zero entre um pulso e outro. A média é baixa, mas a corrente pulsa muito: é o pior caso para o banho. Ligue o filtro grande ou troque para 12 pulsos ou fonte chaveada.';
+ $('say').textContent=s;draw();}
+const seg=(id,key,conv)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));st[key]=conv(b.dataset.v);update();});
+seg('modo','m',v=>v);seg('filt','f',v=>+v);
+$('alpha').addEventListener('input',e=>{st.a=+e.target.value;update();});
+$('banho').addEventListener('change',e=>{st.lim=Math.floor(+e.target.value);update();});
+document.querySelector('.presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [a,m,f]=b.dataset.p.split(',');st.a=+a;st.m=m;st.f=+f;$('alpha').value=a;[...$('modo').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===m));[...$('filt').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===f));update();});
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+// SCR timeline
+{const s=$('scrsvg');const W=560,x0=112,x1=550,X=t=>x0+t/360*(x1-x0);let vs='',is='';
+ for(let t=0;t<=360;t+=3){const v=Math.sin(t*Math.PI/180);vs+=(t?'L':'M')+X(t)+' '+(70-v*45);const on=(t>=60&&t<=180);is+=(t?'L':'M')+X(t)+' '+(250-(on?v*40:0));}
+ s.innerHTML=`<style>#scrsvg text{font:600 13px Inter;fill:var(--ink)}#scrsvg .m{font:500 12px Inter;fill:var(--soft)}</style>
+ <text x="0" y="74">Tensão A–K</text><path d="${vs}" fill="none" stroke="var(--soft)" stroke-width="2"/><line x1="${x0}" x2="${x1}" y1="70" y2="70" stroke="var(--line)"/>
+ <text x="0" y="160">Gate</text><line x1="${x0}" x2="${x1}" y1="165" y2="165" stroke="var(--line)"/><rect x="${X(60)-4}" y="135" width="8" height="30" fill="var(--ora)"/><text class="m" x="${X(60)+10}" y="146">pulso em α = 60°</text>
+ <text x="0" y="254">Corrente</text><line x1="${x0}" x2="${x1}" y1="250" y2="250" stroke="var(--line)"/><path d="${is}" fill="color-mix(in srgb,var(--cob) 18%,transparent)" stroke="var(--cob)" stroke-width="2.4"/>
+ <line x1="${X(60)}" x2="${X(60)}" y1="20" y2="270" stroke="var(--ora)" stroke-dasharray="4 4"/><line x1="${X(180)}" x2="${X(180)}" y1="20" y2="270" stroke="var(--soft)" stroke-dasharray="4 4"/>
+ <text class="m" x="${X(8)}" y="282">bloqueado</text><text class="m" x="${X(95)}" y="282">conduz</text><text class="m" x="${X(182)}" y="282">corrente = 0: desliga</text>`;}
+// MOSFET
+function mos(){const v=+$('vgs').value;$('vgsv').textContent=String(v).replace('.',',')+' V';const on=v>=4,t=Math.max(0,Math.min(1,(v-3)/7));const s=$('mossvg');
+ s.innerHTML=`<style>#mossvg text{font:600 14px Inter;fill:var(--ink)}#mossvg .m{font:500 12.5px Inter;fill:var(--soft)}</style>
+ <rect x="40" y="110" width="480" height="150" rx="8" fill="color-mix(in srgb,#d9a441 35%,var(--bg))"/><text x="230" y="230">substrato tipo P</text>
+ <rect x="60" y="110" width="110" height="50" rx="6" fill="color-mix(in srgb,var(--cob) 55%,var(--bg))"/><rect x="390" y="110" width="110" height="50" rx="6" fill="color-mix(in srgb,var(--cob) 55%,var(--bg))"/>
+ <text x="98" y="142" style="fill:#fff">N+</text><text x="428" y="142" style="fill:#fff">N+</text>
+ <rect x="170" y="${110}" width="220" height="${6+t*14}" fill="var(--cob)" opacity="${t}"/>
+ <rect x="165" y="90" width="230" height="16" fill="color-mix(in srgb,var(--soft) 40%,var(--bg))"/><text class="m" x="400" y="103">óxido isolante</text>
+ <rect x="175" y="58" width="210" height="30" rx="4" fill="var(--ora)"/><text x="245" y="79" style="fill:#fff">GATE  ${String(v).replace('.',',')} V</text>
+ <rect x="85" y="68" width="60" height="42" fill="#8a96b4"/><text x="82" y="58">Fonte S</text><rect x="415" y="68" width="60" height="42" fill="#8a96b4"/><text x="408" y="58">Dreno D</text>
+ ${on?`<text class="m" x="200" y="${150+t*6}">canal de elétrons formado</text><path d="M180 ${118} H380" stroke="var(--cya)" stroke-width="3" marker-end="url(#ar)"/>`:`<text class="m" x="200" y="150">sem canal: não passa corrente</text>`}
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--cya)"/></marker></defs>`;
+ const m=$('mst');m.textContent=on?'Chave fechada: corrente passa de D para S':'Chave aberta: abaixo de ~4 V não há canal';m.style.background=on?col('--ok'):col('--bad');}
+$('vgs').addEventListener('input',mos);
+// ripple figure
+{const s=$('ripsvg'),x0=60,x1=500;let p='';const f=t=>110-(Math.cos(((t%60)-30)*Math.PI/180)-0.955)*420;
+ for(let t=0;t<=180;t+=2)p+=(t?'L':'M')+(x0+t/180*(x1-x0))+' '+f(t);
+ const ymax=f(0+30),ymin=f(0),ym=110;
+ s.innerHTML=`<style>#ripsvg text{font:600 13px Inter;fill:var(--ink)}</style><path d="${p}" fill="none" stroke="var(--amb)" stroke-width="3"/>
+ <line x1="${x0}" x2="${x1}" y1="${ymax}" y2="${ymax}" stroke="var(--bad)" stroke-dasharray="4 4"/><text x="0" y="${ymax+4}">máximo</text>
+ <line x1="${x0}" x2="${x1}" y1="${ym}" y2="${ym}" stroke="var(--cob)" stroke-dasharray="6 4"/><text x="0" y="${ym+4}">média</text>
+ <line x1="${x0}" x2="${x1}" y1="${ymin}" y2="${ymin}" stroke="var(--ok)" stroke-dasharray="4 4"/><text x="0" y="${ymin+4}">mínimo</text>
+ <text x="${x1-180}" y="200">ponte de 6 pulsos, α = 0°</text>`;}
+// route
+{const s=$('routesvg');const row=(y,items,col,lbl)=>{const w=150,g=(1100-40-items.length*w)/(items.length-1);let o=`<text x="20" y="${y-50}" style="fill:${col}">${lbl}</text><line x1="95" x2="${20+(items.length-1)*(w+g)+75}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`;
+ items.forEach((it,i)=>{const x=20+i*(w+g)+75;o+=`<circle cx="${x}" cy="${y}" r="16" fill="var(--bg)" stroke="${col}" stroke-width="6"/>${it[2]?`<circle cx="${x}" cy="${y}" r="7" fill="var(--ora)"/>`:''}<text x="${x}" y="${y+40}" text-anchor="middle">${it[0]}</text><text class="sm" x="${x}" y="${y+58}" text-anchor="middle">${it[1]}</text>`;});return o;};
+ s.innerHTML=row(90,[['Rede 380 V','trifásica'],['Transformador','abaixa e isola'],['Ponte de SCRs','controla pelo α',1],['Filtro','indutor'],['Shunt','mede a corrente'],['Tanque','6 a 18 V CC']],'var(--cob)','Retificador clássico a tiristor (SCR)')+
+ row(250,[['Rede 380 V','trifásica'],['Diodos','retificam'],['IGBTs','chaveiam ~20 kHz',1],['Trafo de ferrite','pequeno'],['MOSFETs / diodos','retificam a saída',1],['Tanque','ripple ≈ 1 %']],'var(--ok)','Fonte chaveada')+
+ `<text class="sm" x="1080" y="30" text-anchor="end">ponto laranja = chave controlada pelo gate</text>`;}
+mos();update();
+}
+</script>
+</body>
+</html>
